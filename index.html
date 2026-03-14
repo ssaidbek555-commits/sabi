@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Для Сабины❤️</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Caveat:wght@400;600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet" />
+
+  <!-- React + Babel (no build step needed) -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Lato', sans-serif;
+      background: #f5ebe0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ════ LOBBY ════ */
+    .lobby {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(160deg, #fdf3e7 0%, #fbe5d6 50%, #f8d7e3 100%);
+      position: relative;
+      overflow: hidden;
+      padding: 24px;
+    }
+
+    .lobby-inner {
+      text-align: center;
+      z-index: 2;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      animation: riseIn 1s ease both;
+    }
+
+    .lobby-deco {
+      position: relative;
+      height: 48px;
+      width: 120px;
+    }
+
+    .deco-heart {
+      position: absolute;
+      font-size: 1.6rem;
+      color: #c0155a;
+      opacity: 0.18;
+      animation: floatHeart 4s ease-in-out infinite;
+    }
+
+    .dh1 { left: 10px; top: 4px;  animation-delay: 0s;   font-size: 1.2rem; }
+    .dh2 { left: 50%; top: 0;     animation-delay: 0.8s; font-size: 2rem; opacity: 0.28; transform: translateX(-50%); animation-name: floatHeart2; }
+    .dh3 { right: 10px; top: 8px; animation-delay: 1.6s; font-size: 1rem; }
+
+    @keyframes floatHeart {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-8px); }
+    }
+    @keyframes floatHeart2 {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50%       { transform: translateX(-50%) translateY(-10px); }
+    }
+
+    .lobby-eyebrow {
+      font-size: 0.75rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: #b06080;
+      font-weight: 300;
+    }
+
+    .lobby-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(3rem, 10vw, 5.5rem);
+      font-weight: 700;
+      color: #3a1525;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+    }
+
+    .lobby-sub {
+      font-size: 0.92rem;
+      color: #8c4060;
+      font-weight: 300;
+      letter-spacing: 0.06em;
+    }
+
+    .open-btn {
+      margin-top: 8px;
+      padding: 14px 44px;
+      font-size: 1rem;
+      font-family: 'Lato', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #fff;
+      background: linear-gradient(135deg, #e91e8c 0%, #c0155a 100%);
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 6px 28px rgba(192,21,90,0.40);
+      transition: transform 0.2s, filter 0.2s, box-shadow 0.2s;
+    }
+    .open-btn:hover {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 10px 36px rgba(192,21,90,0.50);
+      filter: brightness(1.07);
+    }
+
+    .lobby-stack {
+      position: absolute;
+      bottom: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 220px;
+      height: 140px;
+      pointer-events: none;
+    }
+
+    .stack-card {
+      position: absolute;
+      width: 180px;
+      height: 116px;
+      border-radius: 8px;
+      border: 1px solid rgba(192,21,90,0.15);
+      background: #fff;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+    }
+
+    .sc1 { bottom: 0;    left: 20px; transform: rotate(-5deg); background: #fff9fb; }
+    .sc2 { bottom: 6px;  left: 26px; transform: rotate(-1deg); background: #fff5f8; }
+    .sc3 { bottom: 12px; left: 22px; transform: rotate(3deg);  background: #fffcfd; }
+
+    /* ════ STAGE ════ */
+    .stage {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 60px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage-bg {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(160deg, #fdf3e7 0%, #fbe5d6 45%, #f8d7e3 100%);
+      z-index: -1;
+    }
+
+    .stage-bg::before,
+    .stage-bg::after {
+      content: "♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥";
+      position: absolute;
+      font-size: 0.65rem;
+      letter-spacing: 0.6em;
+      color: rgba(192,21,90,0.07);
+      white-space: nowrap;
+      left: -10px;
+      right: -10px;
+    }
+    .stage-bg::before { top: 12px; }
+    .stage-bg::after  { bottom: 12px; }
+
+    .progress-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 28px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .prog-dot {
+      display: block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(192,21,90,0.18);
+      transition: background 0.4s, transform 0.4s;
+    }
+    .prog-done   { background: rgba(192,21,90,0.45); }
+    .prog-active { background: #c0155a; transform: scale(1.4); }
+
+    .cards-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 640px;
+      min-height: 380px;
+      z-index: 2;
+    }
+
+    .card-slot {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slot-current {
+      z-index: 3;
+      animation: slideUp 0.55s cubic-bezier(0.34,1.3,0.64,1) both;
+    }
+    .slot-prev {
+      z-index: 2;
+      animation: slideAway 0.45s ease both;
+      pointer-events: none;
+    }
+    .slot-hidden {
+      z-index: 1;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(40px) scale(0.95); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes slideAway {
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to   { opacity: 0; transform: translateY(-30px) scale(0.96); }
+    }
+
+    /* ════ POSTCARD ════ */
+    .postcard {
+      width: 100%;
+      max-width: 600px;
+      min-height: 340px;
+      border-radius: 10px;
+      border: 1px solid rgba(0,0,0,0.07);
+      box-shadow: 0 2px 0 rgba(0,0,0,0.04), 0 8px 32px rgba(0,0,0,0.12), 0 24px 60px rgba(0,0,0,0.07);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .card-bg-1 {
+      background:
+        repeating-linear-gradient(45deg, rgba(192,21,90,0.03) 0px, rgba(192,21,90,0.03) 1px, transparent 1px, transparent 28px),
+        linear-gradient(160deg, #fff8fb 0%, #fef0f5 100%);
+    }
+    .card-bg-2 {
+      background:
+        repeating-linear-gradient(-45deg, rgba(100,60,130,0.03) 0px, rgba(100,60,130,0.03) 1px, transparent 1px, transparent 24px),
+        linear-gradient(160deg, #fdf8ff 0%, #f5eeff 100%);
+    }
+    .card-bg-3 {
+      background:
+        radial-gradient(circle at 15% 85%, rgba(255,200,150,0.18) 0%, transparent 50%),
+        radial-gradient(circle at 85% 15%, rgba(255,150,200,0.14) 0%, transparent 50%),
+        linear-gradient(160deg, #fffbf5 0%, #fff3e8 100%);
+    }
+    .card-bg-4 {
+      background:
+        repeating-linear-gradient(0deg, rgba(192,21,90,0.025) 0px, rgba(192,21,90,0.025) 1px, transparent 1px, transparent 22px),
+        linear-gradient(160deg, #fff9fb 0%, #fff0f6 100%);
+    }
+
+    .postcard::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 1px solid rgba(192,21,90,0.10);
+      border-radius: 6px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 20px 22px 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .postmark { display: flex; align-items: center; gap: 8px; }
+
+    .postmark-circle {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 2px solid rgba(80,20,40,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px;
+      position: relative;
+    }
+    .postmark-circle::after {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      border: 1px dashed rgba(80,20,40,0.12);
+    }
+    .postmark-from {
+      font-family: 'Lato', sans-serif;
+      font-size: 0.52rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(80,20,40,0.55);
+      line-height: 1.4;
+      position: relative;
+      z-index: 1;
+    }
+
+    .stamp-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+
+    .stamp {
+      width: 60px;
+      height: 68px;
+      background: #fff;
+      border: 1.5px solid rgba(192,21,90,0.25);
+      border-radius: 3px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      position: relative;
+      box-shadow: 1px 1px 0 rgba(0,0,0,0.06), inset 0 0 0 2px rgba(255,255,255,0.8);
+    }
+    .stamp::before {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border: 4px solid transparent;
+      border-image: repeating-linear-gradient(90deg, transparent, transparent 4px, rgba(192,21,90,0.2) 4px, rgba(192,21,90,0.2) 6px) 4;
+      pointer-events: none;
+    }
+    .stamp-icon { font-size: 1.6rem; line-height: 1; }
+    .stamp-label {
+      font-size: 0.42rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #c0155a;
+      font-weight: 700;
+    }
+
+    .card-divider {
+      height: 1px;
+      margin: 0 20px;
+      background: linear-gradient(90deg, transparent 0%, rgba(192,21,90,0.2) 30%, rgba(192,21,90,0.2) 70%, transparent 100%);
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-body {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 0;
+      flex: 1;
+      position: relative;
+      z-index: 1;
+    }
+    .card-body::before {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0;
+      left: calc(1 / 2.4 * 100%);
+      width: 1px;
+      background: linear-gradient(180deg, transparent 0%, rgba(192,21,90,0.18) 20%, rgba(192,21,90,0.18) 80%, transparent 100%);
+    }
+
+    .card-address-col { padding: 20px 16px 16px 22px; }
+
+    .address-label {
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(80,20,40,0.45);
+      margin-bottom: 6px;
+    }
+    .address-to {
+      font-family: 'Caveat', cursive;
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #3a1525;
+      line-height: 1.3;
+      margin-bottom: 14px;
+    }
+    .address-lines { display: flex; flex-direction: column; gap: 10px; }
+    .addr-line { height: 1px; background: rgba(80,20,40,0.12); border-radius: 1px; }
+
+    .card-message-col {
+      padding: 22px 22px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .message-line {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(1.05rem, 2.8vw, 1.25rem);
+      color: #3a1525;
+      line-height: 1.5;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .message-line.line-on { opacity: 1; transform: translateY(0); }
+
+    .message-sig {
+      font-family: 'Caveat', cursive;
+      font-size: 1rem;
+      color: #c0155a;
+      font-weight: 600;
+      margin-top: 6px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .message-sig.line-on { opacity: 1; transform: translateY(0); }
+
+    .card-footer {
+      padding: 14px 22px 20px;
+      display: flex;
+      justify-content: flex-end;
+      border-top: 1px solid rgba(192,21,90,0.08);
+      position: relative;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+    .card-footer.footer-on { opacity: 1; }
+
+    .next-btn {
+      padding: 10px 28px;
+      font-size: 0.88rem;
+      font-family: 'Lato', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #fff;
+      background: linear-gradient(135deg, #e91e8c 0%, #c0155a 100%);
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(192,21,90,0.38);
+      transition: transform 0.18s, filter 0.18s;
+    }
+    .next-btn:hover { transform: translateY(-2px) scale(1.04); filter: brightness(1.08); }
+
+    /* ════ SURPRISE MODAL ════ */
+    .surprise-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(60,10,25,0.55);
+      backdrop-filter: blur(5px);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .surprise-overlay.surprise-in { opacity: 1; }
+
+    .surprise-card {
+      background: linear-gradient(145deg, #fff8fb 0%, #fce8f0 100%);
+      border: 1.5px solid rgba(192,21,90,0.18);
+      border-radius: 14px;
+      padding: 44px 36px 36px;
+      text-align: center;
+      max-width: 380px;
+      width: 90%;
+      box-shadow: 0 20px 70px rgba(192,21,90,0.22), 0 4px 16px rgba(0,0,0,0.10);
+      transform: scale(0.85) translateY(20px);
+      transition: transform 0.48s cubic-bezier(0.34,1.56,0.64,1);
+      position: relative;
+    }
+    .surprise-card::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(192,21,90,0.10);
+      border-radius: 8px;
+      pointer-events: none;
+    }
+    .surprise-overlay.surprise-in .surprise-card { transform: scale(1) translateY(0); }
+
+    .surp-stamp {
+      font-size: 2.6rem;
+      margin-bottom: 14px;
+      display: block;
+      animation: wobble 2s ease-in-out infinite;
+    }
+    @keyframes wobble {
+      0%, 100% { transform: rotate(-4deg) scale(1); }
+      50%       { transform: rotate(4deg) scale(1.1); }
+    }
+
+    .surp-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(2rem, 8vw, 2.8rem);
+      font-weight: 700;
+      color: #c0155a;
+      line-height: 1.2;
+      margin: 0 0 16px;
+    }
+    .surp-body {
+      font-family: 'Caveat', cursive;
+      font-size: 1.18rem;
+      color: #3a1525;
+      line-height: 1.75;
+      margin: 0 0 6px;
+    }
+    .surp-sig {
+      font-family: 'Caveat', cursive;
+      font-size: 1.05rem;
+      color: #c0155a;
+      font-weight: 600;
+      margin: 0 0 24px;
+    }
+    .surp-close {
+      padding: 10px 28px;
+      background: linear-gradient(135deg, #e91e8c 0%, #c0155a 100%);
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-family: 'Lato', sans-serif;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(192,21,90,0.38);
+      transition: transform 0.18s, filter 0.18s;
+    }
+    .surp-close:hover { transform: scale(1.05); filter: brightness(1.07); }
+
+    .replay-link {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: transparent;
+      border: none;
+      color: rgba(80,20,40,0.45);
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: color 0.2s;
+      font-family: 'Lato', sans-serif;
+      z-index: 10;
+    }
+    .replay-link:hover { color: #c0155a; }
+
+    /* ════ FLOATING HEARTS ════ */
+    .hearts-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .heart-particle {
+      position: absolute;
+      bottom: -40px;
+      animation: riseHeart linear infinite;
+      will-change: transform, opacity;
+      user-select: none;
+    }
+    @keyframes riseHeart {
+      0%   { transform: translateY(0)      rotate(0deg)   scale(1);    opacity: inherit; }
+      30%  { transform: translateY(-30vh)  rotate(12deg)  scale(1.05); }
+      60%  { transform: translateY(-62vh)  rotate(-8deg)  scale(0.95); }
+      100% { transform: translateY(-105vh) rotate(5deg)   scale(0.8);  opacity: 0; }
+    }
+
+    /* ════ ANIMATIONS ════ */
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ════ MOBILE ════ */
+    @media (max-width: 520px) {
+      .card-body { grid-template-columns: 1fr; }
+      .card-body::before { display: none; }
+      .card-address-col { padding-bottom: 8px; border-bottom: 1px solid rgba(192,21,90,0.08); }
+      .postmark-circle { width: 56px; height: 56px; }
+      .stamp { width: 50px; height: 56px; }
+      .stamp-icon { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const CARDS = [
+      {
+        id: 0,
+        from: "Где-то рядом с тобой",
+        to: "Сабибек ❤️",
+        stamp: "💌",
+        bg: "card-bg-1",
+        lines: [
+          "В мире есть места",
+          "Я бы предпочел исследовать их вместе с тобой.",
+        ],
+        sig: "— Ваш человек",
+      },
+      {
+        id: 1,
+        from: "Тихое воскресное утро",
+        to: "Жоооонм",
+        stamp: "🌸",
+        bg: "card-bg-2",
+        lines: [
+          "Я продолжаю собирать моменты с тобой",
+          "как открытки, которые я никогда не хочу отправлять.",
+        ],
+        sig: "— Навсегда твой",
+      },
+      {
+        id: 2,
+        from: "Уголок Нас и Всегда",
+        to: "Сабиш, с любовью",
+        stamp: "✨",
+        bg: "card-bg-3",
+        lines: [
+          "Ты лучшее, что есть",
+          "который когда-либо приходил к моей двери.",
+        ],
+        sig: "— Запечатано поцелуем 😘",
+      },
+      {
+        id: 3,
+        from: "Каждый день мы делимся",
+        to: "Сабичам ❤️",
+        stamp: "🌹",
+        bg: "card-bg-4",
+        lines: [
+          "Каждый миг с тобой",
+          "похоже на мини-фильм.",
+        ],
+        sig: "— Я тебя люблю",
+      },
+    ];
+
+    function FloatingHearts() {
+      const [hearts, setHearts] = useState([]);
+      useEffect(() => {
+        const emojis = ["❤️", "💕", "♥", "💗", "💖"];
+        setHearts(
+          Array.from({ length: 20 }, (_, i) => ({
+            id: i,
+            x: Math.random() * 100,
+            size: 10 + Math.random() * 18,
+            duration: 7 + Math.random() * 9,
+            delay: Math.random() * 10,
+            opacity: 0.12 + Math.random() * 0.22,
+            emoji: emojis[Math.floor(Math.random() * emojis.length)],
+          }))
+        );
+      }, []);
+      return (
+        <div className="hearts-bg" aria-hidden="true">
+          {hearts.map((h) => (
+            <span
+              key={h.id}
+              className="heart-particle"
+              style={{
+                left: `${h.x}%`,
+                fontSize: `${h.size}px`,
+                animationDuration: `${h.duration}s`,
+                animationDelay: `${h.delay}s`,
+                opacity: h.opacity,
+              }}
+            >
+              {h.emoji}
+            </span>
+          ))}
+        </div>
+      );
+    }
+
+    function PostcardScene({ card, active, onNext, isLast }) {
+      const [stage, setStage] = useState("idle");
+
+      useEffect(() => {
+        if (!active) { setStage("idle"); return; }
+        const t1 = setTimeout(() => setStage("writing"), 200);
+        const t2 = setTimeout(() => setStage("done"), 1600);
+        return () => { clearTimeout(t1); clearTimeout(t2); };
+      }, [active]);
+
+      return (
+        <div className={`postcard ${card.bg}`}>
+          <div className="card-header">
+            <div className="postmark">
+              <div className="postmark-circle">
+                <span className="postmark-from">{card.from}</span>
+              </div>
+            </div>
+            <div className="stamp-wrap">
+              <div className="stamp">
+                <span className="stamp-icon">{card.stamp}</span>
+                <span className="stamp-label">ПОСТ ЛЮБВИ</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="card-divider" />
+
+          <div className="card-body">
+            <div className="card-address-col">
+              <p className="address-label">TO:</p>
+              <p className="address-to">{card.to}</p>
+              <div className="address-lines">
+                <div className="addr-line" />
+                <div className="addr-line" />
+                <div className="addr-line" />
+              </div>
+            </div>
+
+            <div className="card-message-col">
+              <p className={`message-line ${stage !== "idle" ? "line-on" : ""}`} style={{ transitionDelay: "0.1s" }}>
+                {card.lines[0]}
+              </p>
+              <p className={`message-line ${stage === "done" ? "line-on" : ""}`} style={{ transitionDelay: "0.15s" }}>
+                {card.lines[1]}
+              </p>
+              <p className={`message-sig ${stage === "done" ? "line-on" : ""}`} style={{ transitionDelay: "0.4s" }}>
+                {card.sig}
+              </p>
+            </div>
+          </div>
+
+          <div className={`card-footer ${stage === "done" ? "footer-on" : ""}`}>
+            <button className="next-btn" onClick={onNext}>
+              {isLast ? "Откройте свой сюрприз ❤️" : "Следующая карточка →"}
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    function App() {
+      const [scene, setScene] = useState(-1);
+      const [showSurprise, setShowSurprise] = useState(false);
+      const [surpriseIn, setSurpriseIn] = useState(false);
+      const [prevScene, setPrevScene] = useState(-1);
+
+      const start = () => setScene(0);
+
+      const next = () => {
+        if (scene >= CARDS.length - 1) {
+          setShowSurprise(true);
+          setTimeout(() => setSurpriseIn(true), 40);
+        } else {
+          setPrevScene(scene);
+          setTimeout(() => setScene((s) => s + 1), 80);
+        }
+      };
+
+      const closeSurprise = () => {
+        setSurpriseIn(false);
+        setTimeout(() => setShowSurprise(false), 400);
+      };
+
+      const replay = () => {
+        setPrevScene(-1);
+        setScene(0);
+      };
+
+      if (scene === -1) {
+        return (
+          <div className="lobby">
+            <FloatingHearts />
+            <div className="lobby-inner">
+              <div className="lobby-deco" aria-hidden="true">
+                <span className="deco-heart dh1">♥</span>
+                <span className="deco-heart dh2">♥</span>
+                <span className="deco-heart dh3">♥</span>
+              </div>
+              <p className="lobby-eyebrow">Немного чего-то</p>
+              <h1 className="lobby-title">Для пукчам</h1>
+              <p className="lobby-sub">Вы получили {CARDS.length} открытки</p>
+              <button className="open-btn" onClick={start}>Откройте их ❤️</button>
+            </div>
+            <div className="lobby-stack" aria-hidden="true">
+              <div className="stack-card sc1" />
+              <div className="stack-card sc2" />
+              <div className="stack-card sc3" />
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <div className="stage">
+          <FloatingHearts />
+          <div className="stage-bg" />
+
+          <div className="progress-row">
+            {CARDS.map((_, i) => (
+              <span
+                key={i}
+                className={`prog-dot ${i < scene ? "prog-done" : i === scene ? "prog-active" : ""}`}
+              />
+            ))}
+          </div>
+
+          <div className="cards-wrap">
+            {CARDS.map((card, i) => (
+              <div
+                key={card.id}
+                className={`card-slot ${
+                  i === scene ? "slot-current" :
+                  i === prevScene ? "slot-prev" :
+                  "slot-hidden"
+                }`}
+              >
+                <PostcardScene
+                  card={card}
+                  active={i === scene}
+                  onNext={next}
+                  isLast={i === CARDS.length - 1}
+                />
+              </div>
+            ))}
+          </div>
+
+          {scene === CARDS.length - 1 && !showSurprise && (
+            <button className="replay-link" onClick={replay}>← Начать сначала</button>
+          )}
+
+          {showSurprise && (
+            <div
+              className={`surprise-overlay ${surpriseIn ? "surprise-in" : ""}`}
+              onClick={closeSurprise}
+            >
+              <div className="surprise-card" onClick={(e) => e.stopPropagation()}>
+                <div className="surp-stamp">💌</div>
+                <h2 className="surp-title">Люблю тебя 😘</h2>
+                <p className="surp-body">
+                    Ты мой самый любимый человек на свете жонм<br />
+                    Каждый день с тобой это подарок
+                </p>
+                <p className="surp-sig">— Только твой ❤️</p>
+                <p className="surp-sig">— Собиров Саидбек ❤️</p>
+                <button className="surp-close" onClick={closeSurprise}>Закройте конверт</button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
